@@ -1,0 +1,1162 @@
+/* ==========================================================================
+   MODAIS (VITRINE NAVA, LIGHTBOX E LEITOR PDF)
+   ========================================================================== */
+.nava-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: rgba(248, 245, 239, 0.97);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.nava-modal.is-open { opacity: 1; pointer-events: auto; }
+
+.nava-circle-close {
+  position: fixed;
+  top: 1.35rem;
+  right: 1.65rem;
+  z-index: 1270;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--cobalt);
+  color: #faf8f3;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nava-modal-shell {
+  width: min(1140px, 94vw);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 1.5rem;
+}
+
+.nava-editorial-top { text-align: center; padding-bottom: 1.1rem; }
+.nava-script-title-row { display: inline-flex; align-items: center; gap: 0.75rem; }
+.nava-script-heading { font-family: var(--font-script); font-size: clamp(2.6rem, 4.5vw, 3.6rem); font-weight: 400; color: var(--cobalt); }
+.nava-title-star { width: 24px; height: 24px; object-fit: contain; }
+
+.nava-editions-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.55rem;
+}
+
+.pdf-volume-tabs {
+  order: 3;
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+  padding-bottom: 0.3rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nava-editions-tabs .pdf-volume-btn,
+.pdf-volume-tabs .pdf-volume-btn {
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: rgba(29, 59, 139, 0.06);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.nava-editions-tabs .pdf-volume-btn.is-active,
+.pdf-volume-tabs .pdf-volume-btn.is-active {
+  background: var(--cobalt);
+  color: var(--sheet-paper);
+}
+
+.nava-marquee-viewport {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+  padding: 0 1rem;
+  overflow: hidden;
+}
+
+.nava-marquee-col { height: 100%; overflow: hidden; }
+.nava-marquee-track {
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+  padding: 1.25rem 0.65rem;
+  animation: navaScrollUp var(--scroll-duration, 34s) linear infinite;
+}
+.nava-marquee-col.is-reverse .nava-marquee-track { animation-name: navaScrollDown; }
+.nava-marquee-viewport:hover .nava-marquee-track { animation-play-state: paused; }
+
+@keyframes navaScrollUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+@keyframes navaScrollDown {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+
+.nava-page-item {
+  position: relative;
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-print);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.nava-page-item img { width: 100%; height: auto; display: block; }
+.nava-page-item:hover { transform: scale(1.05) translateY(-4px); box-shadow: var(--shadow-device); z-index: 20; }
+
+.lightbox-modal,
+.pdf-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(19, 40, 99, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.lightbox-modal.is-open,
+.pdf-modal.is-open { opacity: 1; pointer-events: auto; }
+
+.lightbox-dialog,
+.pdf-modal-window {
+  width: min(1100px, 95vw);
+  height: min(90vh, 880px);
+  border-radius: 24px;
+  background: var(--sheet-paper);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 28px 70px rgba(13, 27, 68, 0.45);
+}
+
+.lightbox-header,
+.pdf-modal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.9rem;
+  padding: 0.85rem 1.35rem;
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.pdf-modal-header > :first-child {
+  order: 1;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.lightbox-counter,
+.pdf-modal-tag { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--rose-muted); }
+.lightbox-title,
+.pdf-modal-heading { font-family: var(--font-serif); font-size: 1.15rem; color: var(--cobalt); }
+.pdf-header-actions {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.pdf-btn-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-page);
+  color: var(--cobalt);
+  border: 1px solid var(--hairline);
+  font-weight: 700;
+}
+
+.lightbox-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-page);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 3.5rem;
+  overflow: hidden;
+}
+.lightbox-stage img { max-width: 100%; max-height: 100%; border-radius: 16px; object-fit: contain; box-shadow: var(--shadow-device); }
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--sheet-paper);
+  color: var(--cobalt);
+  border: 1px solid var(--hairline);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox-nav.prev { left: 14px; }
+.lightbox-nav.next { right: 14px; }
+
+#pdf-iframe {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: none;
+  background: #525659;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE GERAL
+   ========================================================================== */
+@media (max-width: 980px) {
+  .toc-organic-scatter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; }
+
+  .about-reference-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "portrait"
+      "education"
+      "experience"
+      "practice"
+      "skills"
+      "language"
+      "contacts";
+    gap: 2.25rem;
+  }
+
+  .nava-live-spread,
+  .editorial-stagger-gallery,
+  .editorial-six-grid,
+  .go-organic-spread,
+  .events-bento-gallery,
+  .academicos-showcase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .diagramacao-cartilhas-grid .editorial-sheet-piece {
+    flex: 0 1 calc((100% - 3.1rem) / 3);
+  }
+
+  .sm-split-layout {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    justify-items: center;
+  }
+
+  .sm-feed-panel { width: 100%; }
+  .sm-phone-panel { position: static; }
+  .sm-phone-wrap { transform: none; max-width: 296px; }
+  .sm-phone-arrow { opacity: 0.92; }
+
+  .book-pages-stack { grid-template-columns: 1fr; min-height: 0; }
+  .book-gutter-shadow { display: none; }
+  .book-page-left::after,
+  .book-page-right::after { display: none; }
+  .book-page { aspect-ratio: auto; min-height: 360px; }
+  .book-page-left,
+  .book-page-right { border-radius: 4px; }
+
+  .events-bento-gallery { grid-template-rows: auto; }
+  .event-bento-card.is-tall { grid-row: auto; aspect-ratio: 4 / 5; }
+  .event-bento-card:not(.is-tall) { aspect-ratio: 16 / 10; }
+
+  .nava-inline-marquee-box { height: 440px; }
+
+  .editorial-stagger-gallery .editorial-sheet-piece:nth-child(2),
+  .editorial-stagger-gallery .editorial-sheet-piece:nth-child(3),
+  .editorial-six-grid .editorial-sheet-piece:nth-child(even) {
+    margin-top: 0;
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-nav-toggle { display: flex; }
+
+  .primary-nav,
+  .site-nav {
+    position: absolute;
+    top: 66px;
+    left: 0;
+    right: 0;
+    background: var(--sheet-paper);
+    border-bottom: 1px solid var(--hairline);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.15rem 4vw;
+    gap: 0.9rem;
+    display: none;
+  }
+  .primary-nav.is-open,
+  .site-nav.is-open { display: flex; }
+
+  .diagramacao-cartilhas-grid .editorial-sheet-piece {
+    flex: 0 1 calc((100% - 1.55rem) / 2);
+  }
+
+  .nava-marquee-viewport { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-actions { align-items: flex-start; }
+  .book-nav-btn { width: 38px; height: 38px; font-size: 1.35rem; }
+}
+
+@media (max-width: 540px) {
+  .nava-marquee-viewport { grid-template-columns: 1fr; }
+
+  .diagramacao-cartilhas-grid .editorial-sheet-piece {
+    flex: 0 1 100%;
+    max-width: 100%;
+  }
+
+  .academico-placeholder-card {
+    min-height: 185px;
+    padding: 1.5rem;
+  }
+
+  .sm-profile-header { gap: 0.9rem; }
+  .sm-feed-grid { gap: 0.42rem; }
+  .sm-grid-item,
+  .sm-grid-item::after { border-radius: 8px; }
+  .sm-phone-wrap { max-width: 280px; }
+
+  .toc-pos-1, .toc-pos-2, .toc-pos-3,
+  .toc-pos-4, .toc-pos-5, .toc-pos-6 { transform: none; }
+  .open-book-mockup { width: 92vw; padding: 0 6px 6px; }
+}
+
+/* ==========================================================================
+   PATCH: DESTAQUES & GO&GROW EM PAPEL EDITORIAL, LIVRO UNIFICADO, NAVA & TCC
+   ========================================================================== */
+#cartilhas,
+#tcc {
+  scroll-margin-top: 84px;
+}
+
+#diagramacao #cartilhas,
+#go-grow #go-clientes {
+  margin-top: 1.5rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* 1. Destaques — Folhas de Papel Editorial Suave com Textura Real (artes sem corte) */
+#destaques .destaques-shelf {
+  counter-reset: destaque;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  justify-items: center;
+  gap: clamp(1.75rem, 3vw, 2.7rem);
+  max-width: 1160px;
+  margin: 2.3rem auto 0;
+  padding: 2rem 1.25rem 2.1rem;
+  border-bottom: 1px solid rgba(29, 59, 139, 0.14);
+}
+
+#destaques .destaques-shelf .destaque-object {
+  counter-increment: destaque;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 252px;
+  gap: 0.5rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-align: center;
+}
+
+#destaques .destaques-shelf .destaque-ceramic-frame,
+#destaques .destaques-shelf .destaque-ceramic-frame.is-portrait,
+#destaques .destaques-shelf .destaque-ceramic-frame.is-phone,
+#destaques .destaques-shelf .destaque-ceramic-frame.is-tablet {
+  order: 1;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 248px;
+  aspect-ratio: 4 / 5;
+  height: auto;
+  padding: 16px 14px 20px;
+  margin: 0;
+  background: linear-gradient(162deg, #fffcf6 0%, #f5efe3 100%);
+  border: 1px solid rgba(29, 59, 139, 0.14);
+  outline: none;
+  border-radius: 10px;
+  overflow: visible;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.92) inset,
+    0 -1px 0 rgba(29, 59, 139, 0.06) inset,
+    6px 7px 0 -2px #f4ede1,
+    6px 7px 0 -1px rgba(29, 59, 139, 0.1),
+    0 18px 34px -18px rgba(19, 40, 99, 0.24),
+    0 6px 14px -8px rgba(19, 40, 99, 0.12);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.25s ease;
+}
+
+#destaques .destaques-shelf .destaque-object:nth-child(1) .destaque-ceramic-frame { transform: rotate(-1.4deg); }
+#destaques .destaques-shelf .destaque-object:nth-child(2) .destaque-ceramic-frame { transform: rotate(1.1deg); }
+#destaques .destaques-shelf .destaque-object:nth-child(3) .destaque-ceramic-frame { transform: rotate(-0.9deg); }
+#destaques .destaques-shelf .destaque-object:nth-child(4) .destaque-ceramic-frame { transform: rotate(1.3deg); }
+
+/* Textura real de papel aplicada apenas na moldura (cores das artes intactas) */
+#destaques .destaques-shelf .destaque-ceramic-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: url("assets/textura-papel.webp");
+  background-size: 280px auto;
+  background-repeat: repeat;
+  opacity: 0.36;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Tira discreta de fita editorial translúcida no topo central */
+#destaques .destaques-shelf .destaque-ceramic-frame::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 4;
+  width: 64px;
+  height: 21px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(244, 232, 214, 0.86), rgba(235, 220, 200, 0.8));
+  box-shadow:
+    0 2px 5px rgba(19, 40, 99, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transform: translateX(-50%) rotate(-2.5deg);
+  pointer-events: none;
+}
+
+#destaques .destaques-shelf .destaque-object:nth-child(2) .destaque-ceramic-frame::after {
+  background: linear-gradient(180deg, rgba(243, 220, 226, 0.84), rgba(234, 206, 213, 0.78));
+  transform: translateX(-50%) rotate(2.2deg);
+}
+#destaques .destaques-shelf .destaque-object:nth-child(3) .destaque-ceramic-frame::after {
+  transform: translateX(-50%) rotate(-1.8deg);
+}
+#destaques .destaques-shelf .destaque-object:nth-child(4) .destaque-ceramic-frame::after {
+  background: linear-gradient(180deg, rgba(243, 220, 226, 0.84), rgba(234, 206, 213, 0.78));
+  transform: translateX(-50%) rotate(2.4deg);
+}
+
+#destaques .destaques-shelf .destaque-mini-island {
+  display: none;
+}
+
+/* Janela rebaixada de passe-partout dentro da folha */
+#destaques .destaques-shelf .destaque-screen,
+#destaques .destaques-shelf .destaque-ceramic-frame.is-phone .destaque-screen,
+#destaques .destaques-shelf .destaque-ceramic-frame.is-tablet .destaque-screen {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  background: #efe9de;
+  border: 1px solid rgba(29, 59, 139, 0.09);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 5px rgba(19, 40, 99, 0.08);
+  overflow: hidden;
+}
+
+#destaques .destaques-shelf .destaque-screen img,
+#destaques .destaques-shelf .destaque-screen img.is-landscape {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  margin: 0;
+  object-fit: contain;
+  object-position: center center;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity 0.65s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 6px 12px rgba(27, 53, 100, 0.15));
+}
+
+#destaques .destaques-shelf .destaque-screen img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Mini charm apoiado na quina inferior externa (fora da imagem) */
+#destaques .destaques-shelf .destaque-pin-charm {
+  display: block;
+  position: absolute;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+  top: auto;
+  bottom: -17px;
+  filter: drop-shadow(0 6px 10px rgba(19, 40, 99, 0.22));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#destaques .destaques-shelf .destaque-object:nth-child(odd) .destaque-pin-charm {
+  left: -15px;
+  right: auto;
+  transform: rotate(-10deg);
+}
+
+#destaques .destaques-shelf .destaque-object:nth-child(even) .destaque-pin-charm {
+  right: -15px;
+  left: auto;
+  transform: rotate(10deg);
+}
+
+#destaques .destaques-shelf .destaque-object::before {
+  content: counter(destaque, decimal-leading-zero);
+  order: 2;
+  display: block;
+  width: 100%;
+  margin-top: 1.05rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(29, 59, 139, 0.2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(29, 59, 139, 0.58);
+  text-align: center;
+}
+
+#destaques .destaques-shelf .destaque-object > :not(.destaque-ceramic-frame):not(.destaque-pin-charm) {
+  order: 3;
+  margin: 0;
+}
+
+#destaques .destaques-shelf .destaque-object:hover .destaque-ceramic-frame,
+#destaques .destaques-shelf .destaque-object:focus-visible .destaque-ceramic-frame {
+  transform: translateY(-7px) rotate(0deg);
+  border-color: rgba(29, 59, 139, 0.26);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    6px 9px 0 -2px #f4ede1,
+    6px 9px 0 -1px rgba(29, 59, 139, 0.14),
+    0 24px 40px -18px rgba(19, 40, 99, 0.3),
+    0 8px 18px -8px rgba(19, 40, 99, 0.14);
+}
+
+#destaques .destaques-shelf .destaque-object:hover .destaque-screen img.is-active {
+  transform: scale(1.03);
+}
+
+#destaques .destaques-shelf .destaque-object:hover .destaque-pin-charm {
+  transform: scale(1.08) rotate(0deg);
+}
+
+/* 2. Go&Grow — Clientes & Peças Completas em Papel Editorial (alinhado e sem corte) */
+#go-clientes .go-client-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 820px;
+  margin: 0.5rem auto 2.1rem;
+}
+
+#go-clientes .go-client-tabs .pdf-volume-btn {
+  padding: 0.46rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+  background: #fbf7f0;
+  border: 1px solid rgba(29, 59, 139, 0.16);
+  box-shadow: 0 3px 10px -6px rgba(19, 40, 99, 0.18);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+#go-clientes .go-client-tabs .pdf-volume-btn:hover {
+  border-color: rgba(29, 59, 139, 0.38);
+  transform: translateY(-1px);
+}
+
+#go-clientes .go-client-tabs .pdf-volume-btn.is-active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--sheet-paper);
+}
+
+#go-clientes #gogrow-gallery.go-clientes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.85rem 1.65rem;
+  align-items: stretch;
+}
+
+#go-clientes .gogrow-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 13px 13px 0;
+  border-radius: 10px;
+  border: 1px solid rgba(29, 59, 139, 0.14);
+  background: linear-gradient(165deg, #fffcf6 0%, #f5efe3 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.92) inset,
+    0 14px 28px -18px rgba(19, 40, 99, 0.22),
+    0 4px 10px -6px rgba(19, 40, 99, 0.1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  appearance: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+#go-clientes .gogrow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: url("assets/textura-papel.webp");
+  background-size: 300px auto;
+  background-repeat: repeat;
+  opacity: 0.3;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+#go-clientes .gogrow-card:hover,
+#go-clientes .gogrow-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(29, 59, 139, 0.28);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 22px 36px -18px rgba(19, 40, 99, 0.28),
+    0 6px 14px -8px rgba(19, 40, 99, 0.14);
+}
+
+#go-clientes .gogrow-card-media {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 10px;
+  border-radius: 6px;
+  background: #efe9de;
+  border: 1px solid rgba(29, 59, 139, 0.09);
+  box-shadow: inset 0 1px 4px rgba(19, 40, 99, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#go-clientes .gogrow-card-media img {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 3px;
+  filter: drop-shadow(0 5px 10px rgba(19, 40, 99, 0.12));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#go-clientes .gogrow-card:hover .gogrow-card-media img {
+  transform: scale(1.03);
+}
+
+#go-clientes .gogrow-card-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  width: 100%;
+  padding: 0.85rem 0.18rem 1rem;
+  flex: 1;
+}
+
+#go-clientes .gogrow-card-client {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--rose-muted);
+}
+
+#go-clientes .gogrow-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.24;
+  color: var(--cobalt);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#go-clientes .gogrow-more-wrap {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  margin-top: 0.65rem;
+}
+
+#go-clientes .gogrow-more-btn {
+  padding: 0.62rem 1.55rem;
+  border-radius: 999px;
+  background: #fbf7f0;
+  color: var(--cobalt);
+  border: 1px solid rgba(29, 59, 139, 0.24);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px -10px rgba(19, 40, 99, 0.22);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+#go-clientes .gogrow-more-btn:hover {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--sheet-paper);
+  transform: translateY(-2px);
+}
+
+#go-clientes .gogrow-card-empty {
+  grid-column: 1 / -1;
+  padding: 2.2rem 1.5rem;
+  border-radius: 14px;
+  background: rgba(255, 252, 246, 0.85);
+  border: 1.5px dashed rgba(29, 59, 139, 0.22);
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* 3. Livro aberto unificado (Cartilhas + Guias Corporativos) */
+.book-collection-panel[hidden] {
+  display: none !important;
+}
+
+.book-collection-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 0 auto 1.25rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid rgba(201, 122, 139, 0.32);
+  box-shadow: 0 10px 24px -16px rgba(19, 40, 99, 0.25);
+}
+
+.book-collection-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: background 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+
+.book-collection-btn:hover { color: var(--cobalt); }
+.book-collection-btn.is-active { background: var(--cobalt); color: var(--sheet-paper); }
+.book-collection-count { font-size: 0.68rem; opacity: 0.8; }
+.book-collection-count:empty { display: none; }
+
+.book-page-img.is-cover-contain {
+  object-fit: contain;
+  padding: 0.85rem;
+  background: #f7f3eb;
+}
+
+.book-ed-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cobalt);
+  border-bottom: 1.5px solid var(--rose-muted);
+  padding-bottom: 2px;
+}
+
+.book-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 4. Revista NAVA — marquee inline sem pulo no loop infinito (-50%) */
+.nava-inline-viewport {
+  height: 100%;
+  padding: 0;
+  gap: 1.15rem;
+}
+
+.nava-inline-viewport .nava-marquee-track {
+  gap: 1.15rem;
+  padding: 0 0.35rem 1.15rem;
+}
+
+/* 5. Projetos Acadêmicos — pilha vertical (NAVA em cima + TCC abaixo) */
+.academicos-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.tcc-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(201, 122, 139, 0.16);
+  color: var(--cobalt);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tcc-subblock + .tcc-subblock { margin-top: 2.5rem; }
+.tcc-block-label { margin-bottom: 1rem; }
+
+.tcc-id-grid,
+.tcc-mockups-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.tcc-slot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 200px;
+  padding: 1.6rem 1.5rem;
+  border-radius: 20px;
+  background: rgba(255, 253, 249, 0.8);
+  border: 1.5px dashed rgba(29, 59, 139, 0.24);
+  box-shadow: var(--shadow-print);
+}
+
+.tcc-slot-card.is-rose {
+  background: rgba(246, 221, 226, 0.34);
+  border-color: rgba(201, 122, 139, 0.5);
+}
+
+.tcc-slot-card.is-mockup {
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+}
+
+.tcc-slot-star {
+  position: absolute;
+  top: 1.15rem;
+  right: 1.15rem;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  opacity: 0.9;
+}
+
+.tcc-slot-kicker {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rose-muted);
+  margin-bottom: 0.45rem;
+}
+
+.tcc-slot-title {
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cobalt);
+  margin-bottom: 0.35rem;
+}
+
+.tcc-slot-note {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.tcc-media-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--sheet-paper);
+  border: 1px solid rgba(29, 59, 139, 0.08);
+  box-shadow: var(--shadow-print);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.tcc-media-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-device);
+}
+
+.tcc-media-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0.85rem;
+  background: #f3eee4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.tcc-media-frame img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.tcc-media-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  padding: 0.78rem 1rem 0.9rem;
+  border-top: 1px solid rgba(29, 59, 139, 0.06);
+  flex: 1;
+}
+
+.tcc-media-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rose-muted);
+}
+
+.tcc-media-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--cobalt);
+  line-height: 1.32;
+}
+
+.tcc-palette-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.65rem;
+}
+
+.tcc-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--cobalt);
+}
+
+.tcc-swatch-color {
+  height: 54px;
+  border-radius: 12px;
+  border: 1px solid rgba(28, 36, 51, 0.12);
+}
+
+/* Abas unificadas mais compactas e equilibradas */
+#guias-book-tabs {
+  max-width: 960px;
+  margin-inline: auto;
+  gap: 0.45rem;
+}
+
+#guias-book-tabs .pdf-volume-btn {
+  padding: 0.42rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+/* Capa tipográfica minimalista (quando não há imagem de capa) */
+.book-page-editorial.is-typo-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(160deg, rgba(248, 245, 239, 0.95), rgba(235, 229, 219, 0.72));
+  border-right: 1px solid rgba(25, 45, 95, 0.08);
+}
+
+.book-typo-center {
+  margin-block: auto;
+  padding-block: 1rem;
+}
+
+.book-typo-num {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.8rem, 4.8vw, 4rem);
+  line-height: 1;
+  color: rgba(25, 45, 95, 0.18);
+  margin-bottom: 0.65rem;
+}
+
+.book-page-editorial.is-typo-cover .book-ed-title {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.2;
+}
+
+#guia-page-left[role="button"]:hover,
+#guia-page-right[role="button"]:hover {
+  filter: brightness(0.985);
+}
+
+/* Responsividade dos blocos do patch (mantida por último para vencer a base) */
+@media (max-width: 980px) {
+  #destaques .destaques-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 580px;
+    margin-inline: auto;
+    gap: 2.8rem 2rem;
+    border-bottom: none;
+  }
+
+  #go-clientes #gogrow-gallery.go-clientes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.35rem;
+  }
+
+  .tcc-id-grid,
+  .tcc-mockups-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  #destaques .destaques-shelf {
+    grid-template-columns: 1fr;
+    max-width: 288px;
+    margin-inline: auto;
+    gap: 2.9rem;
+    border-bottom: none;
+  }
+
+  #go-clientes #gogrow-gallery.go-clientes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nava-inline-viewport {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .tcc-id-grid,
+  .tcc-mockups-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .book-collection-btn {
+    padding: 0.44rem 0.85rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-phone-track,
+  .sm-expand-chevron,
+  #destaques .destaques-shelf .destaque-ceramic-frame,
+  #destaques .destaques-shelf .destaque-screen img,
+  #destaques .destaques-shelf .destaque-pin-charm,
+  #go-clientes .gogrow-card,
+  #go-clientes .gogrow-card-media img {
+    transition: none;
+  }
+
+  .sm-grid-item.is-revealed-extra {
+    animation: none;
+  }
+
+  .nava-marquee-track {
+    animation: none;
+  }
+
+  .nava-marquee-col {
+    overflow-y: auto;
+  }
+}
